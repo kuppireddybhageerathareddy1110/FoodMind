@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FoodMind"
+version = "1.0.0"
+id = "artifacts/foodmind"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21465
+
+[services.development]
+run = "pnpm --filter @workspace/foodmind run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/foodmind", "run", "build" ]
+publicDir = "artifacts/foodmind/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21465"
+BASE_PATH = "/"

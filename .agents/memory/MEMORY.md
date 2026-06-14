@@ -1,0 +1,1 @@
+- [Groq model deprecation](groq-model.md) — llama3-70b-8192 is decommissioned; use llama-3.3-70b-versatile instead

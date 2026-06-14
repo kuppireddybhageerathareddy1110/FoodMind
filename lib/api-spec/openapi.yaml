@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FoodMind API - AI-powered food discovery and booking platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: trucks
+    description: Food truck operations
+  - name: menu
+    description: Menu item operations
+  - name: orders
+    description: Order operations
+  - name: bookings
+    description: Booking operations
+  - name: chat
+    description: AI chat agent operations
+  - name: admin
+    description: Admin panel operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,792 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /trucks:
+    get:
+      operationId: listTrucks
+      tags: [trucks]
+      summary: List all food trucks
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: cuisine
+          in: query
+          schema:
+            type: string
+        - name: isOpen
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of food trucks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodTruck"
+    post:
+      operationId: createTruck
+      tags: [trucks]
+      summary: Create a food truck (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TruckInput"
+      responses:
+        "201":
+          description: Truck created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodTruck"
+
+  /trucks/featured:
+    get:
+      operationId: getFeaturedTrucks
+      tags: [trucks]
+      summary: Get featured/top-rated trucks
+      responses:
+        "200":
+          description: Featured food trucks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodTruck"
+
+  /trucks/stats:
+    get:
+      operationId: getPlatformStats
+      tags: [trucks]
+      summary: Get platform-wide stats
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /trucks/{id}:
+    get:
+      operationId: getTruck
+      tags: [trucks]
+      summary: Get a single food truck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Food truck details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodTruck"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTruck
+      tags: [trucks]
+      summary: Update a food truck (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TruckUpdate"
+      responses:
+        "200":
+          description: Updated truck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodTruck"
+    delete:
+      operationId: deleteTruck
+      tags: [trucks]
+      summary: Delete a food truck (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /trucks/{id}/menu:
+    get:
+      operationId: getTruckMenu
+      tags: [menu]
+      summary: Get menu items for a truck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Menu items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+
+  /menu/search:
+    get:
+      operationId: searchMenu
+      tags: [menu]
+      summary: Semantic search across all menu items
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching menu items with truck context
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuSearchResult"
+
+  /menu:
+    post:
+      operationId: createMenuItem
+      tags: [menu]
+      summary: Create a menu item (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Menu item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+
+  /menu/{id}:
+    patch:
+      operationId: updateMenuItem
+      tags: [menu]
+      summary: Update a menu item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemUpdate"
+      responses:
+        "200":
+          description: Updated menu item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+    delete:
+      operationId: deleteMenuItem
+      tags: [menu]
+      summary: Delete a menu item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders (admin)
+      responses:
+        "200":
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place a new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{code}:
+    get:
+      operationId: trackOrder
+      tags: [orders]
+      summary: Track an order by its code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Order not found
+
+  /orders/{code}/status:
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status (admin)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings (admin)
+      responses:
+        "200":
+          description: All bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a venue booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/status:
+    patch:
+      operationId: updateBookingStatus
+      tags: [bookings]
+      summary: Update booking status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingStatusUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to the AI booking/discovery agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: AI agent response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get comprehensive admin dashboard stats
+      responses:
+        "200":
+          description: Admin statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    FoodTruck:
+      type: object
+      required: [id, name, cuisine, description, rating, isOpen, location, imageUrl, tags]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        isOpen:
+          type: boolean
+        location:
+          type: string
+        imageUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        priceRange:
+          type: string
+        createdAt:
+          type: string
+
+    TruckInput:
+      type: object
+      required: [name, cuisine, description, location, imageUrl]
+      properties:
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        rating:
+          type: number
+        isOpen:
+          type: boolean
+        location:
+          type: string
+        imageUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        priceRange:
+          type: string
+
+    TruckUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        rating:
+          type: number
+        isOpen:
+          type: boolean
+        location:
+          type: string
+        imageUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        priceRange:
+          type: string
+
+    MenuItem:
+      type: object
+      required: [id, truckId, name, description, price, category, imageUrl]
+      properties:
+        id:
+          type: integer
+        truckId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: string
+        dietary:
+          type: array
+          items:
+            type: string
+        isPopular:
+          type: boolean
+        isSpicy:
+          type: boolean
+
+    MenuItemInput:
+      type: object
+      required: [truckId, name, description, price, category]
+      properties:
+        truckId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: string
+        dietary:
+          type: array
+          items:
+            type: string
+        isPopular:
+          type: boolean
+        isSpicy:
+          type: boolean
+
+    MenuItemUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: string
+        dietary:
+          type: array
+          items:
+            type: string
+        isPopular:
+          type: boolean
+        isSpicy:
+          type: boolean
+
+    MenuSearchResult:
+      type: object
+      required: [item, truckName, truckId]
+      properties:
+        item:
+          $ref: "#/components/schemas/MenuItem"
+        truckName:
+          type: string
+        truckId:
+          type: integer
+        relevanceScore:
+          type: number
+
+    OrderItem:
+      type: object
+      required: [menuItemId, name, price, quantity]
+      properties:
+        menuItemId:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+
+    Order:
+      type: object
+      required: [id, orderCode, truckId, truckName, status, customerName, total, items, createdAt]
+      properties:
+        id:
+          type: integer
+        orderCode:
+          type: string
+        truckId:
+          type: integer
+        truckName:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, preparing, ready, completed, cancelled]
+        customerName:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        total:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        notes:
+          type: ["string", "null"]
+        estimatedMinutes:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    OrderInput:
+      type: object
+      required: [truckId, customerName, items]
+      properties:
+        truckId:
+          type: integer
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        notes:
+          type: string
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, preparing, ready, completed, cancelled]
+
+    Booking:
+      type: object
+      required: [id, truckId, truckName, customerName, phone, partySize, date, time, status, createdAt]
+      properties:
+        id:
+          type: integer
+        truckId:
+          type: integer
+        truckName:
+          type: string
+        customerName:
+          type: string
+        phone:
+          type: string
+        partySize:
+          type: integer
+        date:
+          type: string
+        time:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled]
+        notes:
+          type: ["string", "null"]
+        dietaryNeeds:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [truckId, customerName, phone, partySize, date, time]
+      properties:
+        truckId:
+          type: integer
+        customerName:
+          type: string
+        phone:
+          type: string
+        partySize:
+          type: integer
+        date:
+          type: string
+        time:
+          type: string
+        notes:
+          type: string
+        dietaryNeeds:
+          type: string
+
+    BookingStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled]
+
+    ChatInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        context:
+          type: string
+
+    ChatResponse:
+      type: object
+      required: [reply, sessionId]
+      properties:
+        reply:
+          type: string
+        sessionId:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+        action:
+          type: ["string", "null"]
+
+    PlatformStats:
+      type: object
+      required: [totalTrucks, openTrucks, totalMenuItems, totalOrders, cuisineBreakdown]
+      properties:
+        totalTrucks:
+          type: integer
+        openTrucks:
+          type: integer
+        totalMenuItems:
+          type: integer
+        totalOrders:
+          type: integer
+        avgRating:
+          type: number
+        cuisineBreakdown:
+          type: array
+          items:
+            type: object
+            required: [cuisine, count]
+            properties:
+              cuisine:
+                type: string
+              count:
+                type: integer
+
+    AdminStats:
+      type: object
+      required: [totalTrucks, openTrucks, totalMenuItems, totalOrders, totalBookings, totalRevenue, recentOrders, recentBookings, cuisineBreakdown]
+      properties:
+        totalTrucks:
+          type: integer
+        openTrucks:
+          type: integer
+        totalMenuItems:
+          type: integer
+        totalOrders:
+          type: integer
+        totalBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        avgRating:
+          type: number
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        cuisineBreakdown:
+          type: array
+          items:
+            type: object
+            required: [cuisine, count]
+            properties:
+              cuisine:
+                type: string
+              count:
+                type: integer
