@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "O5erWz9Gjtnmw2jcpMeap"
+uri = "file://artifacts/foodmind/public/images/taco-truck.png"
+type = "image"
+title = "Taco truck at night market"
+
+[[generated]]
+id = "KuMJnZzDDIOqCqDP3Xz5T"
+uri = "file://artifacts/foodmind/public/images/ramen-truck.png"
+type = "image"
+title = "Ramen food truck at night"
+
+[[generated]]
+id = "_nPraEnyWJHBtvH2VuR0f"
+uri = "file://artifacts/foodmind/public/images/bbq-truck.png"
+type = "image"
+title = "BBQ food truck night market"
+
+[[generated]]
+id = "iZW-DwYVFi3U3lrDr2Nc6"
+uri = "file://artifacts/foodmind/public/images/sushi-truck.png"
+type = "image"
+title = "Sushi food truck night market"

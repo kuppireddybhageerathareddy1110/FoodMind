@@ -1,0 +1,1 @@
+- [FoodMind project](foodmind-project.md) — AI food truck platform; key conventions for DB, API, frontend, and AI chat.
