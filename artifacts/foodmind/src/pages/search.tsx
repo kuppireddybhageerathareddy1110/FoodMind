@@ -18,16 +18,17 @@ export default function SearchPage() {
   const routeSearch = useSearch();
   const params = new URLSearchParams(routeSearch);
   const [query, setQuery] = useState(params.get("q") ?? "");
-  const debouncedQ = useDebounce(query, 500);
+  const debouncedQ = useDebounce(query, 500).trim();
+  const searchParams = { q: debouncedQ };
   const { addToCart } = useCart();
   const { toast } = useToast();
 
   const { data: results, isLoading } = useSearchMenu(
-    debouncedQ ? { q: debouncedQ } : undefined,
+    searchParams,
     {
       query: {
         enabled: !!debouncedQ,
-        queryKey: getSearchMenuQueryKey(debouncedQ ? { q: debouncedQ } : undefined),
+        queryKey: getSearchMenuQueryKey(searchParams),
       },
     }
   );
