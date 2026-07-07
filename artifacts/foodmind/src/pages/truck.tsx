@@ -7,7 +7,7 @@ import {
   useSendChatMessage,
   MenuItem,
 } from "@workspace/api-client-react";
-import { useCart } from "@/lib/cart-context";
+import { useCart } from "@/features/cart/cart-context";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";

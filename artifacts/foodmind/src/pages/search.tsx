@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useSearch } from "wouter";
 import { Search, Sparkles, Leaf, Flame, ShoppingCart } from "lucide-react";
 import { useSearchMenu, getSearchMenuQueryKey, MenuItem } from "@workspace/api-client-react";
-import { useCart } from "@/lib/cart-context";
+import { useCart } from "@/features/cart/cart-context";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { ShoppingCart, Search, Flame, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { useCart } from "@/lib/cart-context";
+import { useCart } from "@/features/cart/cart-context";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 

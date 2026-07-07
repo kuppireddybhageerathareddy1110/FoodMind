@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
-import { db, trucksTable, menuItemsTable } from "@workspace/db";
+import { db, hasDatabaseUrl, trucksTable, menuItemsTable } from "@workspace/db";
 import { SendChatMessageBody } from "@workspace/api-zod";
 import { ilike, or } from "drizzle-orm";
 import crypto from "crypto";
+import { localMenuItems, localTrucks } from "../lib/local-data";
 
 const router: IRouter = Router();
 
@@ -24,7 +25,9 @@ async function generateAIResponse(
   history: Array<{ role: string; content: string }>
 ): Promise<{ reply: string; suggestions: string[]; action: string | null }> {
   const intent = extractIntent(message);
-  const trucks = await db.select().from(trucksTable).limit(10);
+  const trucks = hasDatabaseUrl
+    ? await db.select().from(trucksTable).limit(10)
+    : localTrucks.slice(0, 10);
   const openTrucks = trucks.filter((t) => t.isOpen);
 
   const truckList = openTrucks.map((t) => `${t.name} (${t.cuisine}, ${t.location})`).join(", ");
@@ -50,17 +53,28 @@ async function generateAIResponse(
   if (intent === "dietary") {
     const lower = message.toLowerCase();
     const dietKeywords = lower.match(/vegan|vegetarian|gluten.free|dairy.free|nut.free/g) ?? [];
-    const items = await db
-      .select()
-      .from(menuItemsTable)
-      .where(
-        or(
-          ...dietKeywords.map((kw) =>
-            ilike(menuItemsTable.description, `%${kw.replace("-", " ")}%`)
+    const items = hasDatabaseUrl
+      ? await db
+          .select()
+          .from(menuItemsTable)
+          .where(
+            or(
+              ...dietKeywords.map((kw) =>
+                ilike(menuItemsTable.description, `%${kw.replace("-", " ")}%`)
+              )
+            )
           )
-        )
-      )
-      .limit(5);
+          .limit(5)
+      : localMenuItems
+          .filter((item) =>
+            dietKeywords.some((keyword) =>
+              [item.name, item.description, item.category, ...item.dietary]
+                .some((value) =>
+                  value.toLowerCase().includes(keyword.replace("-", " ")),
+                ),
+            ),
+          )
+          .slice(0, 5);
 
     if (items.length > 0) {
       const names = items.map((i) => i.name).join(", ");

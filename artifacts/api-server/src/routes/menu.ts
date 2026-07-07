@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import { ilike, or } from "drizzle-orm";
-import { db, menuItemsTable, trucksTable } from "@workspace/db";
+import { db, hasDatabaseUrl, menuItemsTable, trucksTable } from "@workspace/db";
 import { SearchMenuQueryParams } from "@workspace/api-zod";
+import { searchLocalMenu } from "../lib/local-data";
 
 const router: IRouter = Router();
 
@@ -12,6 +13,11 @@ router.get("/menu/search", async (req, res): Promise<void> => {
     return;
   }
   const { q } = parsed.data;
+
+  if (!hasDatabaseUrl) {
+    res.json(searchLocalMenu(q));
+    return;
+  }
 
   const items = await db
     .select()

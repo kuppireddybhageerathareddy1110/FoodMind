@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, CheckCircle } from "lucide-react";
 import { useCreateOrder, getGetTruckQueryKey, useGetTruck } from "@workspace/api-client-react";
-import { useCart } from "@/lib/cart-context";
+import { useCart } from "@/features/cart/cart-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

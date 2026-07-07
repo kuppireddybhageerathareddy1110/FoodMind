@@ -1,10 +1,16 @@
 import { Router, type IRouter } from "express";
 import { ilike, or, eq, desc } from "drizzle-orm";
-import { db, trucksTable, menuItemsTable, ordersTable, bookingsTable } from "@workspace/db";
+import { db, hasDatabaseUrl, trucksTable, menuItemsTable, ordersTable } from "@workspace/db";
 import {
   ListTrucksQueryParams,
   GetTruckParams,
 } from "@workspace/api-zod";
+import {
+  filterLocalTrucks,
+  localMenuItems,
+  localOrders,
+  localTrucks,
+} from "../lib/local-data";
 
 const router: IRouter = Router();
 
@@ -15,6 +21,11 @@ router.get("/trucks", async (req, res): Promise<void> => {
     return;
   }
   const { search, cuisine, isOpen } = parsed.data;
+
+  if (!hasDatabaseUrl) {
+    res.json(filterLocalTrucks({ search, cuisine, isOpen }));
+    return;
+  }
 
   let query = db.select().from(trucksTable).$dynamic();
 
@@ -51,6 +62,14 @@ router.get("/trucks", async (req, res): Promise<void> => {
 });
 
 router.get("/trucks/featured", async (_req, res): Promise<void> => {
+  if (!hasDatabaseUrl) {
+    res.json(
+      filterLocalTrucks({ isOpen: true })
+        .slice(0, 6),
+    );
+    return;
+  }
+
   const trucks = await db
     .select()
     .from(trucksTable)
@@ -61,6 +80,33 @@ router.get("/trucks/featured", async (_req, res): Promise<void> => {
 });
 
 router.get("/trucks/stats", async (_req, res): Promise<void> => {
+  if (!hasDatabaseUrl) {
+    const openTrucks = localTrucks.filter((truck) => truck.isOpen).length;
+    const avgRating =
+      localTrucks.length > 0
+        ? localTrucks.reduce((sum, truck) => sum + truck.rating, 0) /
+          localTrucks.length
+        : 0;
+    const cuisineCounts = new Map<string, number>();
+
+    for (const truck of localTrucks) {
+      cuisineCounts.set(truck.cuisine, (cuisineCounts.get(truck.cuisine) ?? 0) + 1);
+    }
+
+    res.json({
+      totalTrucks: localTrucks.length,
+      openTrucks,
+      totalMenuItems: localMenuItems.length,
+      totalOrders: localOrders.length,
+      avgRating: Math.round(avgRating * 10) / 10,
+      cuisineBreakdown: Array.from(cuisineCounts, ([cuisine, count]) => ({
+        cuisine,
+        count,
+      })),
+    });
+    return;
+  }
+
   const allTrucks = await db.select().from(trucksTable);
   const allMenuItems = await db.select().from(menuItemsTable);
   const allOrders = await db.select().from(ordersTable);
@@ -98,6 +144,18 @@ router.get("/trucks/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  if (!hasDatabaseUrl) {
+    const truck = localTrucks.find((candidate) => candidate.id === params.data.id);
+
+    if (!truck) {
+      res.status(404).json({ error: "Truck not found" });
+      return;
+    }
+
+    res.json(truck);
+    return;
+  }
+
   const [truck] = await db
     .select()
     .from(trucksTable)
@@ -116,6 +174,11 @@ router.get("/trucks/:id/menu", async (req, res): Promise<void> => {
   const id = parseInt(raw, 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid truck id" });
+    return;
+  }
+
+  if (!hasDatabaseUrl) {
+    res.json(localMenuItems.filter((item) => item.truckId === id));
     return;
   }
 
